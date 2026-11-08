@@ -223,5 +223,12 @@
     "hoverSpriteId": -19902,
     "selectedSpriteId": -19903,
     "disabledSpriteId": -19904
+  },
+  {
+    "spriteId": -19905,
+    "fileName": "/BurningAmuletMap/BurningAmulet.png",
+    "hoverSpriteId": -19906,
+    "selectedSpriteId": -19907,
+    "disabledSpriteId": -19908
   }
 ]

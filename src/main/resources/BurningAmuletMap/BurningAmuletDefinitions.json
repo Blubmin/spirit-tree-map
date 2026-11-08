@@ -1,0 +1,29 @@
+[
+  {
+    "name": "Chaos Temple",
+    "x": 281,
+    "y": 209,
+    "hotkey": {
+      "x": 302,
+      "y": 221
+    }
+  },
+  {
+    "name": "Bandit Camp",
+    "x": 154,
+    "y": 200,
+    "hotkey": {
+      "x": 175,
+      "y": 212
+    }
+  },
+  {
+    "name": "Lava Maze",
+    "x": 150,
+    "y": 81,
+    "hotkey": {
+      "x": 171,
+      "y": 93
+    }
+  }
+]
