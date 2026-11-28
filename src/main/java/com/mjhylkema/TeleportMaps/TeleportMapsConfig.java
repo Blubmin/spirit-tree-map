@@ -21,6 +21,7 @@ public interface TeleportMapsConfig extends Config
 	String KEY_SHOW_SKILLS_NECKLACE_MAP = "showSkillsNecklaceMap";
 	String KEY_SHOW_MAGIC_CARPET_MAP = "showMagicCarpetMap";
 	String KEY_SHOW_NECKLACE_OF_PASSAGE_MAP = "showNecklaceOfPassageMap";
+	String KEY_SHOW_BURNING_AMULET_MAP = "showBurningAmuletMap";
 
 	@ConfigSection(
 		name = "Teleport Maps",
@@ -193,6 +194,17 @@ public interface TeleportMapsConfig extends Config
 		section = teleportMaps
 	)
 	default boolean showNecklaceOfPassageMap()
+	{
+		return true;
+	}
+
+	@ConfigItem(
+		keyName = KEY_SHOW_BURNING_AMULET_MAP,
+		name = "Burning Amulet Map",
+		description = "Show an interactive map when interacting with the Burning Amulet travel menu.",
+		section = teleportMaps
+	)
+	default boolean showBurningAmuletMap()
 	{
 		return true;
 	}
