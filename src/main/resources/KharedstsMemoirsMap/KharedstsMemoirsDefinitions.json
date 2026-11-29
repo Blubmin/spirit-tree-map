@@ -1,0 +1,47 @@
+[
+  {
+    "name": "'Lunch by the Lancalliums' - Hosidius",
+    "x": 294,
+    "y": 182,
+    "hotkey": {
+      "x": 323,
+      "y": 190
+    }
+  },
+  {
+    "name": "'The Fisher's Flute' - Piscarilius",
+    "x": 337,
+    "y": 127,
+    "hotkey": {
+      "x": 366,
+      "y": 135
+    }
+  },
+  {
+    "name": "'History and Hearsay' - Shayzien",
+    "x": 223,
+    "y": 191,
+    "hotkey": {
+      "x": 252,
+      "y": 199
+    }
+  },
+  {
+    "name": "'Jewellery of Jubilation' - Lovakengj",
+    "x": 247,
+    "y": 118,
+    "hotkey": {
+      "x": 276,
+      "y": 126
+    }
+  },
+  {
+    "name": "'A Dark Disposition' - Arceuus",
+    "x": 292,
+    "y": 113,
+    "hotkey": {
+      "x": 321,
+      "y": 121
+    }
+  }
+]

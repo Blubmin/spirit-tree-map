@@ -230,5 +230,19 @@
     "hoverSpriteId": -19906,
     "selectedSpriteId": -19907,
     "disabledSpriteId": -19908
+  },
+  {
+    "spriteId": -19909,
+    "fileName": "/KharedstsMemoirsMap/KharedstsMemoirs.png",
+    "hoverSpriteId": -19910,
+    "selectedSpriteId": -19911,
+    "disabledSpriteId": -19912
+  },
+  {
+    "spriteId": -19913,
+    "fileName": "/KharedstsMemoirsMap/BookOfTheDead.png",
+    "hoverSpriteId": -19914,
+    "selectedSpriteId": -19915,
+    "disabledSpriteId": -19916
   }
 ]

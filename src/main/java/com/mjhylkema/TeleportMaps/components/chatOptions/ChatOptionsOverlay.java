@@ -5,12 +5,14 @@ import com.mjhylkema.TeleportMaps.TeleportMapsPlugin;
 import com.mjhylkema.TeleportMaps.components.BaseMap;
 import com.mjhylkema.TeleportMaps.definition.ChatOptionsDefinition;
 import com.mjhylkema.TeleportMaps.definition.HotKeyDefinition;
+import com.mjhylkema.TeleportMaps.ui.MenuAction;
 import com.mjhylkema.TeleportMaps.ui.UIButton;
 import com.mjhylkema.TeleportMaps.ui.UIHotkey;
 import com.mjhylkema.TeleportMaps.ui.UITeleport;
 import lombok.Builder;
 import lombok.Getter;
 import lombok.NonNull;
+import lombok.Singular;
 import lombok.Value;
 import lombok.extern.slf4j.Slf4j;
 import net.runelite.api.ChatMessageType;
@@ -44,6 +46,7 @@ public abstract class ChatOptionsOverlay extends BaseMap {
   private static final int CLOSE_BUTTON_HEIGHT = 23;
   private static final int DIALOG_OPTION_GROUP_ID = 219;
   private static final int DIALOG_OPTION_CONTAINER_CHILD = 1;
+  private static final int IF_CLOSE_SCRIPT_ID = 29;
   private static final String DECLINE_OPTION = "Cancel";
   private static final String TRAVEL_ACTION = "Travel";
   private static final String EXAMINE_ACTION = "Examine";
@@ -75,11 +78,26 @@ public abstract class ChatOptionsOverlay extends BaseMap {
     /* Destination icon sprites and dimensions */
     @NonNull private final IconSprites iconSprites;
 
+    /* Other items that open the same dialog but show their own icons */
+    @Singular private final List<Variant> variants;
+
     /* Close button position, relative to the map */
     @NonNull private final Point closeButtonPosition;
 
     /* Chat message shown when examining a locked destination; %s is the destination name */
     @NonNull private final String lockedMessageFormat;
+  }
+
+  /**
+   * Another item that opens the same teleport dialog. It shares the map and
+   * destinations but can differ in the item op that opens the dialog and in
+   * the destination icons.
+   */
+  @Value
+  protected static class Variant {
+    Set<Integer> itemIds;
+    int itemOpId;
+    IconSprites iconSprites;
   }
 
   /**
@@ -103,10 +121,13 @@ public abstract class ChatOptionsOverlay extends BaseMap {
   }
 
   private final Parameters parameters;
+  private final List<Variant> variants = new ArrayList<>();
   private ChatOptionsDefinition[] destinationDefinitions;
 
+  /* The variant whose item was just used, until its dialog opens */
+  private Variant interactedVariant = null;
+
   /* Widgets built on the top-level interface, removed when the dialog closes */
-  private boolean interactedWith = false;
   final private List<Widget> screenWidgets = new ArrayList<>();
 
   /**
@@ -127,6 +148,8 @@ public abstract class ChatOptionsOverlay extends BaseMap {
   protected ChatOptionsOverlay(TeleportMapsPlugin plugin, TeleportMapsConfig config, Client client, ClientThread clientThread, Parameters parameters) {
     super(plugin, config, client, clientThread, parameters.getEnabled().getAsBoolean());
     this.parameters = parameters;
+    this.variants.add(new Variant(parameters.getItemIds(), parameters.getItemOpId(), parameters.getIconSprites()));
+    this.variants.addAll(parameters.getVariants());
     this.loadDefinitions();
   }
 
@@ -137,18 +160,19 @@ public abstract class ChatOptionsOverlay extends BaseMap {
 
   @Subscribe
   public void onMenuOptionClicked(MenuOptionClicked e) {
-    this.interactedWith = false;
+    this.interactedVariant = null;
 
     if (!this.isActive())
       return;
 
-    if (!this.parameters.getItemIds().contains(e.getItemId()))
-      return;
-
-    if (e.getItemOp() != this.parameters.getItemOpId())
-      return;
-
-    this.interactedWith = true;
+    for (Variant variant : this.variants)
+    {
+      if (variant.getItemIds().contains(e.getItemId()) && e.getItemOp() == variant.getItemOpId())
+      {
+        this.interactedVariant = variant;
+        return;
+      }
+    }
   }
 
   @Subscribe
@@ -159,13 +183,14 @@ public abstract class ChatOptionsOverlay extends BaseMap {
     if (e.getGroupId() != DIALOG_OPTION_GROUP_ID)
       return;
 
-    if (!interactedWith)
+    final Variant variant = this.interactedVariant;
+    if (variant == null)
       return;
 
     // The dialog options are populated after the interface loads,
     // so inspect the dialog on the next client cycle
-    this.clientThread.invokeLater(this::tryBuildInterface);
-    interactedWith = false;
+    this.clientThread.invokeLater(() -> this.tryBuildInterface(variant));
+    this.interactedVariant = null;
   }
 
   @Subscribe
@@ -182,7 +207,7 @@ public abstract class ChatOptionsOverlay extends BaseMap {
     super.onConfigChanged(e);
   }
 
-  private void tryBuildInterface() {
+  private void tryBuildInterface(Variant variant) {
     Widget container = this.client.getWidget(DIALOG_OPTION_GROUP_ID, DIALOG_OPTION_CONTAINER_CHILD);
     if (container == null)
       return;
@@ -191,7 +216,7 @@ public abstract class ChatOptionsOverlay extends BaseMap {
     if (options.isEmpty())
       return;
 
-    this.buildInterface(options);
+    this.buildInterface(variant, options);
   }
 
   /**
@@ -217,7 +242,7 @@ public abstract class ChatOptionsOverlay extends BaseMap {
     return options;
   }
 
-  private void buildInterface(Map<String, DialogOption> options) {
+  private void buildInterface(Variant variant, Map<String, DialogOption> options) {
     // The chat dialog is too small to hold the map (its ancestor layers
     // clip to the chatbox), so the map is built over the game view
     // instead, centered in the same modal layer the game opens
@@ -242,7 +267,7 @@ public abstract class ChatOptionsOverlay extends BaseMap {
     map.setHasListener(true);
     map.setNoClickThrough(true);
 
-    this.createTeleportWidgets(screen, options, mapX, mapY);
+    this.createTeleportWidgets(screen, variant.getIconSprites(), options, mapX, mapY);
     this.createCloseButton(screen, options, mapX, mapY);
   }
 
@@ -307,7 +332,7 @@ public abstract class ChatOptionsOverlay extends BaseMap {
     this.clearTeleports();
   }
 
-  private void createTeleportWidgets(Widget container, Map<String, DialogOption> options, int mapX, int mapY)
+  private void createTeleportWidgets(Widget container, IconSprites sprites, Map<String, DialogOption> options, int mapX, int mapY)
   {
     this.clearTeleports();
 
@@ -321,7 +346,6 @@ public abstract class ChatOptionsOverlay extends BaseMap {
       UITeleport teleport = new UITeleport(widgetContainer, iconWidget);
 
       teleport.setPosition(mapX + definition.getX(), mapY + definition.getY());
-      IconSprites sprites = this.parameters.getIconSprites();
       teleport.setSize(sprites.getSize().width, sprites.getSize().height);
       teleport.setName(definition.getName());
       teleport.setTeleportSprites(sprites.getEnabled(), sprites.getHover(), sprites.getDisabled());
@@ -358,9 +382,12 @@ public abstract class ChatOptionsOverlay extends BaseMap {
 
   private void createCloseButton(Widget container, Map<String, DialogOption> options, int mapX, int mapY)
   {
-    if (!options.containsKey(DECLINE_OPTION))
-      return;
+    // Select the dialog's decline option when it has one; otherwise close
+    // the dialog outright
     final DialogOption decline = options.get(DECLINE_OPTION);
+    final MenuAction closeAction = decline != null
+      ? () -> this.triggerTravel(decline)
+      : this::triggerClose;
 
     Widget closeWidget = container.createChild(-1, WidgetType.GRAPHIC);
     this.trackScreenWidget(closeWidget);
@@ -369,7 +396,7 @@ public abstract class ChatOptionsOverlay extends BaseMap {
     closeButton.setPosition(mapX + closeButtonPosition.x, mapY + closeButtonPosition.y);
     closeButton.setSize(CLOSE_BUTTON_WIDTH, CLOSE_BUTTON_HEIGHT);
     closeButton.setSprites(CLOSE_BUTTON_SPRITE_ID, CLOSE_BUTTON_SPRITE_ID);
-    closeButton.addAction("Close", () -> this.triggerTravel(decline));
+    closeButton.addAction("Close", closeAction);
     closeWidget.revalidate();
   }
 
@@ -421,6 +448,19 @@ public abstract class ChatOptionsOverlay extends BaseMap {
       }
 
       this.runPacketSendingScript(listener);
+      this.destroyInterface();
+    });
+  }
+
+  /**
+   * Closes the dialog the same way Escape or walking away does, by running
+   * the game's interface close script
+   */
+  private void triggerClose()
+  {
+    this.clientThread.invokeLater(() ->
+    {
+      this.runPacketSendingScript(IF_CLOSE_SCRIPT_ID);
       this.destroyInterface();
     });
   }
