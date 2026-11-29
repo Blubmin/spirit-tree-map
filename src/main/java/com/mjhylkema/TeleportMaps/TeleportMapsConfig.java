@@ -22,6 +22,7 @@ public interface TeleportMapsConfig extends Config
 	String KEY_SHOW_MAGIC_CARPET_MAP = "showMagicCarpetMap";
 	String KEY_SHOW_NECKLACE_OF_PASSAGE_MAP = "showNecklaceOfPassageMap";
 	String KEY_SHOW_BURNING_AMULET_MAP = "showBurningAmuletMap";
+	String KEY_SHOW_KHAREDSTS_MEMOIRS_MAP = "showKharedstsMemoirsMap";
 
 	@ConfigSection(
 		name = "Teleport Maps",
@@ -205,6 +206,17 @@ public interface TeleportMapsConfig extends Config
 		section = teleportMaps
 	)
 	default boolean showBurningAmuletMap()
+	{
+		return true;
+	}
+
+	@ConfigItem(
+		keyName = KEY_SHOW_KHAREDSTS_MEMOIRS_MAP,
+		name = "Kharedst's Memoirs Map",
+		description = "Show an interactive map when reminiscing with Kharedst's memoirs or the book of the dead.",
+		section = teleportMaps
+	)
+	default boolean showKharedstsMemoirsMap()
 	{
 		return true;
 	}

@@ -3,6 +3,7 @@ package com.mjhylkema.TeleportMaps;
 import com.google.gson.Gson;
 import com.google.inject.Provides;
 import com.mjhylkema.TeleportMaps.components.chatOptions.BurningAmuletMap;
+import com.mjhylkema.TeleportMaps.components.chatOptions.KharedstsMemoirsMap;
 import com.mjhylkema.TeleportMaps.components.chatOptions.NecklaceOfPassageMap;
 import com.mjhylkema.TeleportMaps.components.adventureLog.AdventureLogComposite;
 import com.mjhylkema.TeleportMaps.components.IMap;
@@ -75,6 +76,8 @@ public class TeleportMapsPlugin extends Plugin
 	@Inject
 	private BurningAmuletMap burningAmuletMap;
 	@Inject
+	private KharedstsMemoirsMap kharedstsMemoirsMap;
+	@Inject
 	AdventureLogComposite adventureLogComposite;
 
 	private List<IMap> mapComponents;
@@ -86,7 +89,7 @@ public class TeleportMapsPlugin extends Plugin
 		this.spriteManager.addSpriteOverrides(spriteDefinitions);
 		this.clientThread.invokeLater(() -> SpriteVariants.register(this.client, spriteDefinitions));
 
-		this.mapComponents = Arrays.asList(mushtreeMap, adventureLogComposite, spiritTreeMap, xericsMap, minecartMap, obeliskMap, skillsNecklaceMap, magicCarpetMap, necklaceOfPassageMap, burningAmuletMap);
+		this.mapComponents = Arrays.asList(mushtreeMap, adventureLogComposite, spiritTreeMap, xericsMap, minecartMap, obeliskMap, skillsNecklaceMap, magicCarpetMap, necklaceOfPassageMap, burningAmuletMap, kharedstsMemoirsMap);
 
 		this.adventureLogComposite.addAdventureLogMap(spiritTreeMap);
 		this.adventureLogComposite.addAdventureLogMap(xericsMap);
